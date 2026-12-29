@@ -24,7 +24,7 @@ npm start
 ```
 
 Fill in the required values in `server/.env`.
-Set `GEMINI_API_KEY` from Google AI Studio; `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`.
+Set `GEMINI_API_KEY` from Google AI Studio; `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`.
 
 Check the API:
 

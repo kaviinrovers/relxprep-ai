@@ -6,7 +6,7 @@ dotenv.config();
 const genAI = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   : null;
-const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 async function generateJson(prompt, temperature) {
   if (!genAI) {
