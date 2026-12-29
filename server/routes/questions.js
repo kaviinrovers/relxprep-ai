@@ -4,7 +4,7 @@ import { supabase } from '../config/supabase.js';
 import multer from 'multer';
 import Tesseract from 'tesseract.js';
 import pdf from 'pdf-parse';
-import { analyzeQuestions } from '../services/openaiService.js';
+import { analyzeQuestions } from '../services/aiService.js';
 import fs from 'fs';
 import path from 'path';
 

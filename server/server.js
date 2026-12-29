@@ -51,11 +51,11 @@ app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Database connection check (verifies Supabase is reachable with the configured keys)
 app.get('/api/health/db', async (req, res) => {
     if (!supabase) {
         return res.status(503).json({ status: 'error', database: 'not configured' });
     }
-
     try {
         const { error } = await supabase.from('exams').select('id', { head: true, count: 'exact' }).limit(1);
         if (error) throw error;

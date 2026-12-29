@@ -23,9 +23,9 @@ export function AuthProvider({ children }) {
         const initAuth = async () => {
             try {
                 const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-                
+
                 if (!mounted) return;
-                
+
                 if (sessionError) {
                     console.error('Session error:', sessionError.message);
                     setError(sessionError.message);
@@ -33,12 +33,12 @@ export function AuthProvider({ children }) {
                     clearTimeout(timeoutId);
                     return;
                 }
-                
+
                 if (session) {
                     setSession(session);
                     setUser(session.user);
                 }
-                
+
                 setLoading(false);
                 clearTimeout(timeoutId);
             } catch (err) {
@@ -53,8 +53,9 @@ export function AuthProvider({ children }) {
         initAuth();
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            console.log('🔔 Auth event:', event, session?.user?.email || 'No user');
             if (!mounted) return;
-            
+
             if (event === 'SIGNED_OUT') {
                 setSession(null);
                 setUser(null);
@@ -83,8 +84,21 @@ export function AuthProvider({ children }) {
     };
 
     const signIn = async (email, password) => {
+        console.log('🔑 Attempting sign-in for:', email);
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+
+        if (error) {
+            console.error('❌ Sign-in error:', error.message, error.status);
+            throw error;
+        }
+
+        // Manually update state to prevent race conditions during navigation
+        if (data?.session) {
+            console.log('✅ Sign-in successful, updating state:', data.user.email);
+            setSession(data.session);
+            setUser(data.user);
+        }
+
         return data;
     };
 

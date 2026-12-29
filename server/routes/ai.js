@@ -8,7 +8,7 @@ import {
     generateFlashcards,
     calculateReadinessScore,
     evaluateAnswer,
-} from '../services/openaiService.js';
+} from '../services/aiService.js';
 
 const router = Router();
 

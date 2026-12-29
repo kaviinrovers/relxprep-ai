@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import { supabase } from '../config/supabase.js';
-import { evaluateAnswer } from '../services/openaiService.js';
+import { evaluateAnswer } from '../services/aiService.js';
 
 const router = Router();
 

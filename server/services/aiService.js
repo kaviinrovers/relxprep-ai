@@ -1,14 +1,33 @@
-import OpenAI from 'openai';
+import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const openai = new OpenAI({
-    apiKey: process.env.GROQ_API_KEY || '',
-    baseURL: 'https://api.groq.com/openai/v1',
-});
+const genAI = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  : null;
+const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
-const AI_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+async function generateJson(prompt, temperature) {
+  if (!genAI) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
+
+  const response = await genAI.models.generateContent({
+    model: AI_MODEL,
+    contents: prompt,
+    config: {
+      temperature,
+      responseMimeType: 'application/json',
+    },
+  });
+
+  if (!response.text) {
+    throw new Error('Gemini returned an empty response');
+  }
+
+  return JSON.parse(response.text);
+}
 
 export async function generateStudyPlan(subject, examDate, units) {
     const prompt = `You are a study planning expert. Create a detailed daily study plan for a student.
@@ -27,14 +46,7 @@ Generate a structured JSON response with this format:
 
 Consider spacing difficult topics across multiple days. Include revision days before the exam.`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.7);
 }
 
 export async function analyzeQuestions(extractedText, subject) {
@@ -55,14 +67,7 @@ Return a JSON response with:
   "summary": "Brief analysis summary"
 }`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.5,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.5);
 }
 
 export async function generateImportantQuestions(subject, topics) {
@@ -78,14 +83,7 @@ Return a JSON response:
 
 Include at least 15 questions. Vary the marks (2, 5, 13, 16).`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.6,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.6);
 }
 
 export async function evaluateAnswer(question, answer, maxMarks) {
@@ -106,14 +104,7 @@ Return JSON:
   "keywords_missed": ["BCNF", "functional dependency"]
 }`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.3,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.3);
 }
 
 export async function detectWeakTopics(studyData, testResults) {
@@ -131,14 +122,7 @@ Return JSON:
   "overall_recommendation": "Focus more on Unit 3 and Unit 5"
 }`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.5,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.5);
 }
 
 export async function generateFlashcards(subject, topics) {
@@ -153,14 +137,7 @@ Return JSON:
 
 Generate at least 10 flashcards with concise but complete answers.`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.6,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.6);
 }
 
 export async function calculateReadinessScore(studyHours, mockScores, syllabusCompletion) {
@@ -184,12 +161,5 @@ Return JSON:
   "estimated_grade": "B+"
 }`;
 
-    const response = await openai.chat.completions.create({
-        model: AI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.3,
-        response_format: { type: 'json_object' },
-    });
-
-    return JSON.parse(response.choices[0].message.content);
+    return generateJson(prompt, 0.3);
 }

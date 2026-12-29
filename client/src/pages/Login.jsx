@@ -16,20 +16,41 @@ export default function Login() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+
+        // Initial config check
+        if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY) {
+            setError('System configuration error: Supabase keys are missing. Please check your .env file.');
+            console.error('Missing Supabase keys in browser environment');
+            return;
+        }
+
         setLoading(true);
 
         try {
-            await signIn(email, password);
+            console.log('📝 Submitting login form for:', email);
+            const data = await signIn(email.trim(), password);
+            console.log('🚀 Login successful, session:', data?.session ? 'Found' : 'Missing');
             navigate('/dashboard');
         } catch (err) {
-            setError(err.message || 'Failed to sign in');
+            console.error('🔍 Caught login error:', err);
+            const errorMessage = err.message || 'Failed to sign in';
+
+            if (errorMessage.toLowerCase().includes('invalid login credentials')) {
+                setError('Invalid email or password. Please check your credentials and try again.');
+            } else if (errorMessage.toLowerCase().includes('email not confirmed')) {
+                setError('Your email is not confirmed yet. Please check your inbox for a confirmation link.');
+            } else if (errorMessage.toLowerCase().includes('failed to fetch')) {
+                setError('Network error: Unable to reach the authentication server. Please check your internet connection.');
+            } else {
+                setError(errorMessage);
+            }
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4" 
+        <div className="min-h-screen flex items-center justify-center p-4"
              style={{ backgroundColor: '#020617', position: 'relative', zIndex: 10 }}>
             <div style={{
                 position: 'fixed',
@@ -63,16 +84,16 @@ export default function Login() {
                     </p>
                 </div>
 
-                <div className="p-8 rounded-2xl" 
-                     style={{ 
-                         background: 'rgba(255,255,255,0.05)', 
+                <div className="p-8 rounded-2xl"
+                     style={{
+                         background: 'rgba(255,255,255,0.05)',
                          backdropFilter: 'blur(24px)',
                          border: '1px solid rgba(255,255,255,0.1)'
                      }}>
                     {error && (
-                        <div className="p-3 rounded-xl mb-4 text-sm" 
-                             style={{ 
-                                 background: 'rgba(239,68,68,0.1)', 
+                        <div className="p-3 rounded-xl mb-4 text-sm"
+                             style={{
+                                 background: 'rgba(239,68,68,0.1)',
                                  border: '1px solid rgba(239,68,68,0.2)',
                                  color: '#f87171'
                              }}>
@@ -82,12 +103,12 @@ export default function Login() {
 
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium mb-1.5" 
+                            <label className="block text-sm font-medium mb-1.5"
                                    style={{ color: 'rgba(255,255,255,0.6)' }}>
                                 Email Address
                             </label>
                             <div className="relative">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" 
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
                                       style={{ color: 'rgba(255,255,255,0.3)' }} />
                                 <input
                                     type="email"
@@ -106,12 +127,12 @@ export default function Login() {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1.5" 
+                            <label className="block text-sm font-medium mb-1.5"
                                    style={{ color: 'rgba(255,255,255,0.6)' }}>
                                 Password
                             </label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" 
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
                                       style={{ color: 'rgba(255,255,255,0.3)' }} />
                                 <input
                                     type={showPassword ? 'text' : 'password'}
@@ -141,7 +162,7 @@ export default function Login() {
                             type="submit"
                             disabled={loading}
                             className="w-full py-3 rounded-xl font-semibold text-white transition-all"
-                            style={{ 
+                            style={{
                                 background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
                                 opacity: loading ? 0.5 : 1,
                                 cursor: loading ? 'not-allowed' : 'pointer'
